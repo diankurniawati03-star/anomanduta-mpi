@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="jv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPI Anoman Duta — Misi Utusan Sri Rama menyang Alengkadiraja</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #d9a441;
+      --royal: #234b7a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #172554 100%);
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display { font-family: 'Fredoka', sans-serif; }
+    .cover-bg {
+      background-image: linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.78) 100%), url('https://i.ibb.co.com/L4Pxcy5/background.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .card-3d {
+      background: rgba(30, 41, 59, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(217, 164, 65, 0.35);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card-3d:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 24px 44px -15px rgba(217, 164, 65, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
+      font-weight: 800;
+      box-shadow: 0 6px 0 #92400e, 0 12px 24px rgba(245, 158, 11, 0.3);
+      transition: all 0.15s ease;
+    }
+    .btn-gold:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #92400e, 0 4px 10px rgba(245, 158, 11, 0.25);
+    }
+    .btn-blue {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 5px 0 #1e3a8a, 0 10px 20px rgba(37, 99, 235, 0.3);
+      transition: all 0.15s ease;
+    }
+    .btn-blue:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1e3a8a;
+    }
+    .gloss {
+      color: #fcd34d;
+      border-bottom: 2px dashed #38bdf8;
+      cursor: pointer;
+      font-weight: 600;
+      padding: 0 2px;
+      border-radius: 3px;
+      transition: background 0.2s;
+    }
+    .gloss:hover { background: rgba(56, 189, 248, 0.2); }
+    .screen { display: none; animation: fadeIn 0.35s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nav-pill.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- TOP GAMIFICATION HUD & NAV -->
+  <header id="hud" class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-amber-500/30 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="showScreen('cover')">
+        <span class="text-2xl">🐒</span>
+        <div>
+          <div class="font-display font-bold text-amber-400 leading-tight text-lg">ANOMAN DUTA</div>
+          <div class="text-[11px] text-slate-300" id="hud-subtitle">MPI Basa Jawa Kelas IX</div>
+        </div>
+      </div>
+
+      <!-- TOMBOL VARIASI 2 BAHASA (SUDAH DIKEMBALIKAN) -->
+      <div class="flex items-center bg-slate-800 rounded-full p-1 border border-slate-600">
+        <button id="lang-jv" onclick="setLang('jv')" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-900 transition">Basa Jawa</button>
+        <button id="lang-id" onclick="setLang('id')" class="px-3 py-1 rounded-full text-xs font-bold text-slate-300 hover:text-white transition">Bahasa Indonesia</button>
+      </div>
+
+      <div class="flex items-center gap-3 text-xs font-bold">
+        <div class="bg-slate-800/90 border border-amber-400/40 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+          <span>⭐</span> <span id="hud-xp">0 XP</span>
+        </div>
+        <div class="bg-slate-800/90 border border-emerald-400/40 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+          <span>❤️</span> <span id="hud-hp">3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU NAVIGASI LENGKAP (TUJUAN, 7 KANDA, CRITA, LAB, GAME, EVALUASI) -->
+    <nav class="max-w-7xl mx-auto mt-2.5 flex flex-wrap gap-1.5 justify-center">
+      <button data-nav="cover" onclick="showScreen('cover')" class="nav-pill active px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-200 hover:bg-slate-700">🏠 Cover</button>
+      <button onclick="bukaModal('modal-tujuan')" class="px-3 py-1.5 rounded-lg text-xs bg-amber-500/20 border border-amber-400/50 text-amber-300 hover:bg-amber-500 hover:text-slate-900 font-bold transition">🎯 <span data-i18n="nav_tujuan">Tujuan Pembelajaran</span></button>
+      <button onclick="bukaModal('modal-kanda')" class="px-3 py-1.5 rounded-lg text-xs bg-sky-500/20 border border-sky-400/50 text-sky-300 hover:bg-sky-500 hover:text-white font-bold transition">📚 <span data-i18n="nav_kanda">Materi 7 Kanda</span></button>
+      <button data-nav="story" onclick="showScreen('story')" class="nav-pill px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-200 hover:bg-slate-700">📖 <span data-i18n="nav_story">Crita 5 Babak</span></button>
+      <button data-nav="lab" onclick="showScreen('lab')" class="nav-pill px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-200 hover:bg-slate-700">🧪 <span data-i18n="nav_lab">Lab Maya Tokoh</span></button>
+      <button data-nav="game" onclick="showScreen('game')" class="nav-pill px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-200 hover:bg-slate-700">🎮 <span data-i18n="nav_game">Game PID</span></button>
+      <button data-nav="quiz" onclick="showScreen('quiz')" class="nav-pill px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-200 hover:bg-slate-700">📝 <span data-i18n="nav_quiz">Evaluasi</span></button>
+    </nav>
+  </header>
+
+  <main class="flex-1 w-full">
+
+    <!-- 1. COVER SCREEN -->
+    <section id="screen-cover" class="screen active cover-bg min-h-[calc(100vh-110px)] flex items-center justify-center p-6">
+      <div class="max-w-4xl w-full text-center bg-slate-900/70 backdrop-blur-md border-2 border-amber-400/50 rounded-3xl p-8 md:p-12 shadow-2xl">
+        <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/60 text-amber-300 px-4 py-1.5 rounded-full text-xs font-bold mb-4">
+          <span>✨</span> <span data-i18n="cover_badge">Multimedia Pembelajaran Interaktif • Kelas IX SMP</span>
+        </div>
+        <h1 class="font-display text-4xl md:text-6xl font-bold text-amber-300 drop-shadow-lg mb-3">
+          ANOMAN DUTA
+        </h1>
+        <p class="text-lg md:text-2xl text-slate-100 font-semibold mb-6" data-i18n="cover_sub">
+          Misi Utusan Sri Rama menyang Alengkadiraja
+        </p>
+        <p class="text-sm md:text-base text-slate-200 max-w-2xl mx-auto mb-8 leading-relaxed" data-i18n="cover_desc">
+          Ayo melu petualangan seru Anoman ngliwati samudera, ngadhepi Wil Kataksini, goa Dewi Sayempraba, ketemu Garuda Sempati, nganti ngobong kraton Alengka!
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="bukaModal('modal-tujuan')" class="px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-amber-400/60 text-amber-300 font-bold text-sm">
+            🎯 <span data-i18n="nav_tujuan">Tujuan Pembelajaran</span>
+          </button>
+          <button onclick="bukaModal('modal-kanda')" class="px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">
+            📚 <span data-i18n="nav_kanda">Materi 7 Kanda</span>
+          </button>
+          <button onclick="showScreen('story')" class="btn-gold px-8 py-3 rounded-2xl text-sm md:text-base" data-i18n="btn_start">
+            🚀 Mulai Petualangan
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. STORY SCREEN (5 PARTS) -->
+    <section id="screen-story" class="screen max-w-6xl mx-auto p-4 md:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="font-display text-3xl font-bold text-amber-300" data-i18n="story_title">📖 Crita Lengkap Anoman Duta (5 Babak)</h2>
+          <p class="text-sm text-slate-300" data-i18n="story_hint">Klik tombol babak ing sisih tengen kanggo maca runtutane crita!</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="story-tabs"></div>
+      </div>
+
+      <div class="card-3d rounded-3xl p-5 md:p-8">
+        <div class="flex flex-col md:flex-row gap-6 items-start">
+          <div class="w-full md:w-1/3">
+            <div class="rounded-2xl overflow-hidden border-2 border-amber-400/40 bg-slate-800 shadow-lg">
+              <img id="story-img" src="1.jpeg" alt="Ilustrasi Babak" class="w-full h-72 object-cover object-top" onerror="this.src='https://placehold.co/400x300/1e293b/fcd34d?text=Anoman+Duta'" />
+            </div>
+            <div class="mt-3 text-center">
+              <span id="story-badge" class="inline-block bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-bold px-3 py-1 rounded-full"></span>
+            </div>
+          </div>
+          <div class="w-full md:w-2/3">
+            <h3 id="story-part-title" class="font-display text-2xl font-bold text-white mb-4"></h3>
+            <div id="story-content" class="text-slate-100 leading-relaxed space-y-4 text-base"></div>
+            <div class="flex justify-between items-center mt-8 pt-4 border-t border-slate-700">
+              <button onclick="changeStoryPart(-1)" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-bold" data-i18n="btn_prev">⬅️ Sadurunge</button>
+              <button onclick="changeStoryPart(1)" class="btn-gold px-6 py-2.5 rounded-xl text-sm" data-i18n="btn_next">Sabanjure ➡️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LAB MAYA TOKOH -->
+    <section id="screen-lab" class="screen max-w-7xl mx-auto p-4 md:p-6">
+      <div class="text-center mb-6">
+        <h2 class="font-display text-3xl md:text-4xl font-bold text-amber-300" data-i18n="lab_title">🧪 Lab Maya Tokoh Ramayana</h2>
+        <p class="text-sm text-slate-300 mt-1" data-i18n="lab_sub">Ringkesan watak lan perane tokoh-tokoh ing crita Anoman Duta.</p>
+      </div>
+      <div id="lab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- 4. GAME PID -->
+    <section id="screen-game" class="screen max-w-4xl mx-auto p-4 md:p-6">
+      <div class="text-center mb-6">
+        <h2 class="font-display text-3xl font-bold text-amber-300" data-i18n="game_title">🎮 Arena Game PID: Susun Alur Crita</h2>
+        <p class="text-sm text-slate-300 mt-1" data-i18n="game_sub">Klik kertu kedadeyan ing ngisor iki kanthi urut saka Babak 1 nganti Babak 5!</p>
+      </div>
+      <div class="card-3d rounded-3xl p-6 md:p-8">
+        <div class="flex justify-between items-center mb-4">
+          <div class="text-sm font-bold text-emerald-300"><span data-i18n="g2_label">Urutan Pilihanmu</span> (<span id="g2-count">0</span>/5)</div>
+          <button onclick="resetG2()" class="px-4 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold" data-i18n="btn_reset">🔄 Acak Ulang</button>
+        </div>
+        <div id="g2-selected" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 min-h-[72px] bg-slate-900/60 border border-dashed border-slate-600 rounded-2xl p-3 mb-5"></div>
+        <div class="text-xs font-bold text-sky-300 mb-2" data-i18n="g2_pick">Pilih Kertu Kedadeyan:</div>
+        <div id="g2-pool" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        <div id="g2-fb" class="text-center font-bold text-base min-h-[28px] mt-4"></div>
+      </div>
+    </section>
+
+    <!-- 5. EVALUASI SINGKAT -->
+    <section id="screen-quiz" class="screen max-w-4xl mx-auto p-4 md:p-6">
+      <div class="text-center mb-6">
+        <h2 class="font-display text-3xl font-bold text-amber-300" data-i18n="quiz_title">📝 Latihan Evaluasi Cepat (5 Soal)</h2>
+        <p class="text-sm text-slate-300 mt-1" data-i18n="quiz_sub">Kanggo pemanasan sadurunge nggarap Asesmen Sumatif 40 Soal!</p>
+      </div>
+      <div id="quiz-container" class="space-y-4"></div>
+      <div class="mt-6 text-center">
+        <button onclick="submitQuickQuiz()" class="btn-gold px-10 py-3 rounded-2xl text-base" data-i18n="btn_quiz_submit">✅ Deleng Skor Latihan</button>
+      </div>
+      <div id="quiz-result" class="hidden mt-6 card-3d rounded-3xl p-6 text-center"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: TUJUAN PEMBELAJARAN -->
+  <div id="modal-tujuan" class="hidden fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="tutupModal('modal-tujuan')">
+    <div class="card-3d rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-8 text-slate-100 relative" onclick="event.stopPropagation()">
+      <button onclick="tutupModal('modal-tujuan')" class="absolute top-4 right-4 bg-rose-600 hover:bg-rose-500 text-white font-bold w-9 h-9 rounded-full">✕</button>
+      <h2 class="font-display text-2xl font-bold text-amber-400 mb-4" id="modal-tujuan-title">🎯 Tujuan Pembelajaran</h2>
+      <div id="modal-tujuan-body"></div>
+      <div class="mt-6 text-right">
+        <button onclick="tutupModal('modal-tujuan')" class="btn-gold px-6 py-2 rounded-xl text-sm" data-i18n="btn_close">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: MATERI 7 KANDA RAMAYANA -->
+  <div id="modal-kanda" class="hidden fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="tutupModal('modal-kanda')">
+    <div class="card-3d rounded-3xl max-w-3xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-8 text-slate-100 relative" onclick="event.stopPropagation()">
+      <button onclick="tutupModal('modal-kanda')" class="absolute top-4 right-4 bg-rose-600 hover:bg-rose-500 text-white font-bold w-9 h-9 rounded-full">✕</button>
+      <h2 class="font-display text-2xl font-bold text-sky-400 mb-2" id="modal-kanda-title">📚 Materi: 7 Kanda ing Carita Ramayana</h2>
+      <p class="text-xs text-slate-400 mb-5" id="modal-kanda-sub">Ramayana kaperang dadi pitu kitab/kanda yaiku:</p>
+      <div id="modal-kanda-body" class="space-y-3 text-sm leading-relaxed"></div>
+      <div class="mt-6 text-right">
+        <button onclick="tutupModal('modal-kanda')" class="btn-blue px-6 py-2 rounded-xl text-sm" data-i18n="btn_close">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lang = 'jv';
+    let xp = 0;
+    let currentPart = 0;
+
+    const i18n = {
+      jv: {
+        nav_tujuan: 'Tujuan Pembelajaran',
+        nav_kanda: 'Materi 7 Kanda',
+        nav_story: 'Crita 5 Babak',
+        nav_lab: 'Lab Maya Tokoh',
+        nav_game: 'Game PID',
+        nav_quiz: 'Evaluasi',
+        cover_badge: 'Multimedia Pembelajaran Interaktif • Kelas IX SMP',
+        cover_sub: 'Misi Utusan Sri Rama menyang Alengkadiraja',
+        cover_desc: 'Ayo melu petualangan seru Anoman ngliwati samudera, ngadhepi Wil Kataksini, goa Dewi Sayempraba, ketemu Garuda Sempati, nganti ngobong kraton Alengka!',
+        btn_start: '🚀 Mulai Petualangan',
+        story_title: '📖 Crita Lengkap Anoman Duta (5 Babak)',
+        story_hint: 'Klik tombol babak ing sisih tengen kanggo maca runtutane crita!',
+        btn_prev: '⬅️ Sadurunge',
+        btn_next: 'Sabanjure ➡️',
+        lab_title: '🧪 Lab Maya Tokoh Ramayana',
+        lab_sub: 'Ringkesan watak lan perane tokoh-tokoh ing crita Anoman Duta.',
+        game_title: '🎮 Arena Game PID: Susun Alur Crita',
+        game_sub: 'Klik kertu kedadeyan ing ngisor iki kanthi urut saka Babak 1 nganti Babak 5!',
+        g2_label: 'Urutan Pilihanmu',
+        g2_pick: 'Pilih Kertu Kedadeyan:',
+        btn_reset: '🔄 Acak Ulang',
+        quiz_title: '📝 Latihan Evaluasi Cepat (5 Soal)',
+        quiz_sub: 'Kanggo pemanasan sadurunge nggarap Asesmen Sumatif 40 Soal!',
+        btn_quiz_submit: '✅ Deleng Skor Latihan',
+        btn_close: 'Tutup'
+      },
+      id: {
+        nav_tujuan: 'Tujuan Pembelajaran',
+        nav_kanda: 'Materi 7 Kanda',
+        nav_story: 'Cerita 5 Babak',
+        nav_lab: 'Lab Maya Tokoh',
+        nav_game: 'Game PID',
+        nav_quiz: 'Evaluasi',
+        cover_badge: 'Multimedia Pembelajaran Interaktif • Kelas IX SMP',
+        cover_sub: 'Misi Utusan Sri Rama menuju Alengkadiraja',
+        cover_desc: 'Ayo ikuti petualangan seru Anoman menyeberangi samudra, menghadapi Wil Kataksini, gua Dewi Sayempraba, bertemu Garuda Sempati, hingga membakar keraton Alengka!',
+        btn_start: '🚀 Mulai Petualangan',
+        story_title: '📖 Cerita Lengkap Anoman Duta (5 Babak)',
+        story_hint: 'Klik tombol babak di sebelah kanan untuk membaca urutan cerita!',
+        btn_prev: '⬅️ Sebelumnya',
+        btn_next: 'Selanjutnya ➡️',
+        lab_title: '🧪 Lab Maya Tokoh Ramayana',
+        lab_sub: 'Ringkasan watak dan peran tokoh-tokoh dalam cerita Anoman Duta.',
+        game_title: '🎮 Arena Game PID: Susun Alur Cerita',
+        game_sub: 'Klik kartu peristiwa di bawah ini secara berurutan dari Babak 1 sampai Babak 5!',
+        g2_label: 'Urutan Pilihanmu',
+        g2_pick: 'Pilih Kartu Peristiwa:',
+        btn_reset: '🔄 Acak Ulang',
+        quiz_title: '📝 Latihan Evaluasi Cepat (5 Soal)',
+        quiz_sub: 'Untuk pemanasan sebelum mengerjakan Asesmen Sumatif 40 Soal!',
+        btn_quiz_submit: '✅ Lihat Skor Latihan',
+        btn_close: 'Tutup'
+      }
+    };
+
+    function setLang(newLang) {
+      lang = newLang;
+      const btnJv = document.getElementById('lang-jv');
+      const btnId = document.getElementById('lang-id');
+      if (lang === 'jv') {
+        btnJv.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-900 transition';
+        btnId.className = 'px-3 py-1 rounded-full text-xs font-bold text-slate-300 hover:text-white transition';
+      } else {
+        btnId.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-900 transition';
+        btnJv.className = 'px-3 py-1 rounded-full text-xs font-bold text-slate-300 hover:text-white transition';
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+
+      renderModals();
+      renderStory();
+      renderLab();
+      renderG2();
+      renderQuiz();
+    }
+
+    function renderModals() {
+      const tBody = document.getElementById('modal-tujuan-body');
+      if (lang === 'jv') {
+        tBody.innerHTML = `
+          <p class="text-sm text-slate-300 mb-4">Sasampunipun nyinaoni media pembelajaran interaktif (MPI) materi <strong>Anoman Duta &amp; Ramayana</strong>, peserta didik saged:</p>
+          <ul class="space-y-3 text-sm md:text-base list-decimal list-inside text-slate-200 leading-relaxed">
+            <li>Mangerteni perangan <strong>pitu kitab (7 Kanda)</strong> ing carita Ramayana kanthi runtut.</li>
+            <li>Njelasake isi pokok lan prastawa wigati ing carita wayang <strong>Anoman Duta</strong>.</li>
+            <li>Nganalisis watak-watak tokoh ing carita Anoman Duta (Anoman, Sri Rama, Dewi Shinta, Trijatha, Rahwana, Wibisana, Wil Kataksini, Dewi Sayempraba, lan Garuda Sempati).</li>
+            <li>Njupuk piwulang luhur (amanat/pitutur becik) saka lelampahane Anoman minangka dutane Sri Rama.</li>
+          </ul>`;
+      } else {
+        tBody.innerHTML = `
+          <p class="text-sm text-slate-300 mb-4">Setelah mempelajari media pembelajaran interaktif (MPI) materi <strong>Anoman Duta &amp; Ramayana</strong>, peserta didik mampu:</p>
+          <ul class="space-y-3 text-sm md:text-base list-decimal list-inside text-slate-200 leading-relaxed">
+            <li>Memahami pembagian <strong>tujuh kitab (7 Kanda)</strong> dalam cerita Ramayana secara runtut.</li>
+            <li>Menjelaskan isi pokok dan peristiwa penting dalam cerita wayang <strong>Anoman Duta</strong>.</li>
+            <li>Menganalisis watak-watak tokoh dalam cerita Anoman Duta (Anoman, Sri Rama, Dewi Shinta, Trijatha, Rahwana, Wibisana, Wil Kataksini, Dewi Sayempraba, dan Garuda Sempati).</li>
+            <li>Mengambil nilai luhur (amanat/pesan moral) dari perjalanan Anoman sebagai utusan Sri Rama.</li>
+          </ul>`;
+      }
+
+      document.getElementById('modal-kanda-title').textContent = lang === 'jv' ? '📚 Materi: 7 Kanda ing Carita Ramayana' : '📚 Materi: 7 Kanda dalam Cerita Ramayana';
+      document.getElementById('modal-kanda-sub').textContent = lang === 'jv' ? 'Ramayana kaperang dadi pitu kitab/kanda yaiku:' : 'Ramayana terbagi menjadi tujuh kitab/kanda yaitu:';
+
+      const kandaData = [
+        { t: '1. Balakanda', jv: 'Wiwitane carita Ramayana. Nyeritakaké Prabu Dasarata kang nduwé garwa telu (Kosalya, Kekayi, lan Sumitra) sarta putra papat (Rama, Bharata, Lesmana, lan Satrughna). Uga nyeritakaké Sang Rama menangaké sayembara lan ngepèk bojo Sinta, putri Prabu Janaka.', id: 'Awal cerita Ramayana. Menceritakan Prabu Dasarata dengan tiga istri (Kosalya, Kekayi, Sumitra) dan empat putra (Rama, Bharata, Lesmana, Satrughna). Juga menceritakan Rama memenangkan sayembara dan menikahi Sinta, putri Prabu Janaka.' },
+        { t: '2. Ayodhyakanda', jv: 'Wosé babagan carita diguwaké Rama ning alas karo Dewi Sinta lan Lesmana amarga saka panjaluké Dewi Kekayi. Sabubaré iku, Prabu Dasarata sepuh lan séda. Bharata ora kersa didadékaké Raja, banjur nusul Rama. Rama ora gelem bali, pungkasané Bharata nata ing praja makili Rama.', id: 'Berisi cerita pengasingan Rama ke hutan bersama Dewi Sinta dan Lesmana atas permintaan Dewi Kekayi. Prabu Dasarata wafat. Bharata menolak menjadi raja dan menyusul Rama, lalu akhirnya memerintah mewakili Rama.' },
+        { t: '3. Aranyakanda', jv: 'Ana ing alas, Rama asring paring pitulungan marang para pratapa sing diganggu Raseksa. Uga nyritakaké babagan Sinta sing diculik karo Rahwana sarta paprangané Rahwana karo Jatayu.', id: 'Di hutan, Rama sering menolong para pertapa yang diganggu raksasa. Juga menceritakan penculikan Sinta oleh Rahwana serta pertempuran Rahwana melawan Jatayu.' },
+        { t: '4. Kiskindhakanda', jv: 'Nyritakaké ketemuné Sang Rama karo Raja Kethèk aran Sugriwa. Sang Rama mbiyantu Sugriwa ngrebut kratoné saka Subali (kakangé Sugriwa) nganti Subali mati. Sugriwa dadi Raja ing Guwa Kiskindha lan bersekuthu karo Rama kanggo numpes Kraton Alengka.', id: 'Menceritakan pertemuan Rama dengan Raja Kera Sugriwa. Rama membantu Sugriwa merebut kerajaannya dari Subali (kakaknya) hingga Subali gugur. Sugriwa bersekutu dengan Rama untuk menumpas Alengka.' },
+        { t: '5. Sundarakanda', jv: 'Nyritakaké lakon bala Kiskindha yasa kreteg Situbanda sing nggabungaké India karo Alengka. Anoman dadi dutane Sang Rama lunga menyang Alengka lan ngadhep Dewi Sinta. Ning kana Anoman ditangkep, nanging bisa ucul lan ngobong kutha krajan Alengka.', id: 'Menceritakan pasukan Kiskindha membangun jembatan Situbanda. Anoman diutus Rama ke Alengka menemui Dewi Sinta. Di sana Anoman ditangkap, tetapi berhasil lolos dan membakar ibu kota Alengka.' },
+        { t: '6. Yuddhakanda', jv: 'Nyritakaké paprangan antara laskar Kera dhuweke Sang Rama karo wadyabala Raseksa Sang Rahwana. Wibisana ditudhung minggat amarga kakehan mènèhi pitedah. Ning paprangan, Rahwana dikalahaké Rama nganggo panah saktine. Sang Rama bali menyang Ayodhya bareng Dewi Sinta.', id: 'Menceritakan perang besar antara pasukan kera Rama melawan raksasa Rahwana. Wibisana diusir karena banyak memberi nasihat. Rahwana dikalahkan panah sakti Rama, lalu Rama kembali ke Ayodhya bersama Sinta.' },
+        { t: '7. Uttarakanda', jv: 'Nyritakaké diguwaké Dewi Sinta amarga kabar saka warga sing ora percaya marang kasucèné. Dewi Sinta manggon ing pratapan Rsi Walmiki lan nglairaké Kusa lan Lawa, sing banjur nyanyikaké Ramayana ing upacara Aswamedha.', id: 'Menceritakan pengasingan Dewi Sinta karena kabar rakyat yang meragukan kesuciannya. Sinta tinggal di pertapaan Rsi Walmiki dan melahirkan Kusa dan Lawa, yang kelak menyanyikan Ramayana pada upacara Aswamedha.' }
+      ];
+      document.getElementById('modal-kanda-body').innerHTML = kandaData.map(k => `
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
+          <h3 class="font-bold text-amber-300 text-base mb-1">${k.t}</h3>
+          <p>${k[lang]}</p>
+        </div>
+      `).join('');
+    }
+
+    function bukaModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function tutupModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.querySelectorAll('.nav-pill').forEach(p => {
+        p.classList.toggle('active', p.getAttribute('data-nav') === name);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function addXP(val) {
+      xp += val;
+      document.getElementById('hud-xp').textContent = xp + ' XP';
+    }
+
+    // --- STORY 5 BABAK ---
+    const storyParts = [
+      {
+        badge: 'Babak 1 • Taman Kaputren',
+        img: '1.jpeg',
+        title: { jv: 'Dewi Shinta lan Dewi Trijatha ing Taman Kaputren', id: 'Dewi Shinta dan Dewi Trijatha di Taman Kaputren' },
+        text: {
+          jv: '<p>Dewi Shinta wis didhusta dening Prabu Rahwana/Dasamuka menyang Alengkadiraja lan dipapanake ing taman Kaputren. Ing taman, Dewi Shinta ora doyan mangan lan ngombe, awake kuru aking, tansah nggawa cudrik/keris cilik kanggo njaga keslametane.</p><p>Amung <strong>Dewi Trijatha</strong> (putrane Raden Wibisana, ponakane Dasamuka) sing bisa ngarih-arih lan mbujuk Dewi Shinta supaya gelem mangan lan ora lampus dhiri.</p>',
+          id: '<p>Dewi Shinta telah diculik Prabu Rahwana/Dasamuka ke Alengkadiraja dan ditempatkan di taman Kaputren. Di sana ia tidak mau makan dan minum, tubuhnya sangat kurus, dan selalu membawa cudrik/keris kecil untuk menjaga keselamatan.</p><p>Hanya <strong>Dewi Trijatha</strong> (putri Raden Wibisana, keponakan Dasamuka) yang mampu membujuk Dewi Shinta agar mau makan dan tidak mengakhiri hidup.</p>'
+        }
+      },
+      {
+        badge: 'Babak 2 • Guwa Kiskenda',
+        img: '2.jpeg',
+        title: { jv: 'Anoman Tinunjuk Dadi Duta & Sayembara Wektu', id: 'Anoman Ditunjuk Menjadi Duta & Adu Waktu' },
+        text: {
+          jv: '<p>Sri Ramawijaya milih <strong>Anoman</strong> dadi duta menyang Alengka amarga nduweni kasekten dhuwur lan bisa mabur ing gegana ngliwati samudera. Anggada (sepupune Anoman) ora trima lan ngajak gelut.</p><p>Prabu Rama nguji kesanggupan wektune: Anoman 10 dina, Anggada 7 dina, Anoman 5 dina, Anggada 3 dina, lan pungkasane Anoman nyanggupi <strong>sedina</strong>! Anoman budhal dikancani para Punakawan (Semar, Gareng, Petruk, Bagong) sing dilebokake ing kancing gelunge.</p>',
+          id: '<p>Sri Ramawijaya memilih <strong>Anoman</strong> sebagai duta ke Alengka karena sakti dan dapat terbang di angkasa melewati samudra. Anggada (sepupu Anoman) tidak terima dan mengajak berkelahi.</p><p>Prabu Rama menguji kesanggupan waktu mereka: Anoman 10 hari, Anggada 7 hari, Anoman 5 hari, Anggada 3 hari, dan akhirnya Anoman menyanggupi <strong>sehari</strong>! Anoman berangkat ditemani para Punakawan yang dimasukkan ke kancing gelungnya.</p>'
+        }
+      },
+      {
+        badge: 'Babak 3 • Samudera Alengka',
+        img: '3.jpeg',
+        title: { jv: 'Ngadhepi Raksasa Wil Kataksini', id: 'Menghadapi Raksasa Wil Kataksini' },
+        text: {
+          jv: '<p>Ing tengah perjalanan sadhuwure samudera, Anoman kesedhot mlebu ing wetenge raksasa penjaga lautan Alengka aran <strong>Wil Kataksini</strong>.</p><p>Kanthi tenagane, Anoman nendhang lan nyakar-nyakar wetenge Wil Kataksini nganti dhedhel dhuwel. Anoman diuntahke metu, lan Wil Kataksini tewas ambruk.</p>',
+          id: '<p>Di tengah perjalanan di atas samudra, Anoman tersedot masuk ke dalam perut raksasa penjaga lautan Alengka bernama <strong>Wil Kataksini</strong>.</p><p>Dengan tenaganya, Anoman menendang dan mencakar perut Wil Kataksini hingga hancur. Anoman dimuntahkan keluar, dan Wil Kataksini tewas roboh.</p>'
+        }
+      },
+      {
+        badge: 'Babak 4 • Goa Windu',
+        img: '4.jpeg',
+        title: { jv: 'Tipu Dayane Dewi Sayempraba & Garuda Sempati', id: 'Tipu Daya Dewi Sayempraba & Garuda Sempati' },
+        text: {
+          jv: '<p>Anoman tiba lan semaput banjur ditulungi <strong>Dewi Sayempraba</strong> (mantan garwane Dasamuka) ing Goa Windu. Anoman lan Punakawan dijamu panganan enak nganti mripate dadi <strong>wuta</strong> (kajaba Semar sing ora melu mangan).</p><p>Tangisane Anoman keprungu dening <strong>Garuda Sempati</strong> (sedulure Jatayu). Sempati dedonga lan neteske ilere lumantar cucuke kanggo ngobati mripate Anoman nganti mari.</p>',
+          id: '<p>Anoman jatuh dan pingsan lalu ditolong <strong>Dewi Sayempraba</strong> (mantan istri Dasamuka) di Goa Windu. Anoman dan Punakawan dijamu makanan hingga matanya menjadi <strong>buta</strong> (kecuali Semar yang tidak ikut makan).</p><p>Tangisan Anoman terdengar oleh <strong>Garuda Sempati</strong> (saudara Jatayu). Sempati berdoa dan meneteskan air liurnya lewat paruhnya untuk menyembuhkan mata Anoman.</p>'
+        }
+      },
+      {
+        badge: 'Babak 5 • Alengkadiraja',
+        img: '5.jpeg',
+        title: { jv: 'Ngaturake Ali-ali & Ngobong Kraton Alengka', id: 'Menyerahkan Cincin & Membakar Keraton Alengka' },
+        text: {
+          jv: '<p>Tekan taman Kaputren Alengka, Anoman nemoni Dewi Shinta lan ngaturake <strong>ali-ali</strong> (cincin) saka Sri Rama. Nalika arep bali, Anoman kecekel prajurit lan diukum obong dening Rahwana.</p><p>Nanging Anoman ora tedhas diobong. Dheweke mberot, pencolotan sadhuwure wewangunan kraton nganti Kraton Alengkadiraja dadi segara geni. Anoman kasil lolos lan lapuran marang Sri Rama.</p>',
+          id: '<p>Tiba di taman Kaputren Alengka, Anoman menemui Dewi Shinta dan menyerahkan <strong>ali-ali</strong> (cincin) dari Sri Rama. Saat akan pulang, Anoman tertangkap prajurit dan dihukum bakar oleh Rahwana.</p><p>Namun Anoman kebal api. Ia memberontak, melompat-lompat di atas bangunan keraton hingga Alengkadiraja menjadi lautan api. Anoman berhasil lolos dan melapor ke Sri Rama.</p>'
+        }
+      }
+    ];
+
+    function renderStory() {
+      const p = storyParts[currentPart];
+      document.getElementById('story-img').src = p.img;
+      document.getElementById('story-badge').textContent = p.badge;
+      document.getElementById('story-part-title').textContent = p.title[lang];
+      document.getElementById('story-content').innerHTML = p.text[lang];
+
+      const tabs = document.getElementById('story-tabs');
+      tabs.innerHTML = storyParts.map((_, i) => `
+        <button onclick="goStoryPart(${i})" class="px-3 py-1.5 rounded-lg text-xs font-bold ${i === currentPart ? 'bg-amber-500 text-slate-900' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">Babak ${i+1}</button>
+      `).join('');
+    }
+    function goStoryPart(i) { currentPart = i; renderStory(); addXP(5); }
+    function changeStoryPart(delta) {
+      currentPart = (currentPart + delta + storyParts.length) % storyParts.length;
+      renderStory();
+    }
+
+    // --- LAB MAYA TOKOH ---
+    const chars = [
+      { name: 'Anoman', role: 'Duta Sri Rama', trait: { jv: 'Sekti, setya, tanggung jawab', id: 'Sakti, setia, bertanggung jawab' }, desc: { jv: 'Kethek putih utusane Sri Rama sing kasil nemoni Dewi Shinta lan ngobong Alengka.', id: 'Kera putih utusan Sri Rama yang berhasil menemui Dewi Shinta dan membakar Alengka.' } },
+      { name: 'Dewi Shinta', role: 'Garwa Sri Rama', trait: { jv: 'Setya, sabar, suci', id: 'Setia, sabar, suci' }, desc: { jv: 'Didhusta Rahwana menyang Taman Kaputren. Tansah nggawa cudrik kanggo njaga dhiri.', id: 'Diculik Rahwana ke Taman Kaputren. Selalu membawa cudrik untuk menjaga diri.' } },
+      { name: 'Dewi Trijatha', role: 'Putri Wibisana', trait: { jv: 'Alus, welas asih, setya', id: 'Lembut, penyayang, setia' }, desc: { jv: 'Ponakane Dasamuka sing bisa ngarih-arih Dewi Shinta supaya gelem mangan.', id: 'Keponakan Dasamuka yang berhasil membujuk Dewi Shinta agar mau makan.' } },
+      { name: 'Wil Kataksini', role: 'Penjaga Lautan', trait: { jv: 'Galak, angkara murka', id: 'Ganas, angkara murka' }, desc: { jv: 'Raksasa segara Alengka sing nguntal Anoman lan tewas dicakari wetenge.', id: 'Raksasa laut Alengka yang menelan Anoman dan tewas dicakar perutnya.' } },
+      { name: 'Dewi Sayempraba', role: 'Penghuni Goa Windu', trait: { jv: 'Licik, culika', id: 'Licik, curang' }, desc: { jv: 'Mantan garwa Dasamuka sing menehi jamuan racun nganti Anoman dadi wuta.', id: 'Mantan istri Dasamuka yang memberi jamuan racun hingga Anoman buta.' } },
+      { name: 'Garuda Sempati', role: 'Sedulure Jatayu', trait: { jv: 'Seneng tetulung', id: 'Suka menolong' }, desc: { jv: 'Manuk garuda sing ngobati mripate Anoman sing wuta nganggo ilere.', id: 'Burung garuda yang mengobati mata Anoman yang buta dengan air liurnya.' } },
+      { name: 'Anggada', role: 'Putra Subali', trait: { jv: 'Gampang panas, kompetitif', id: 'Mudah emosi, kompetitif' }, desc: { jv: 'Sepupune Anoman sing melu rebutan dadi duta menyang Alengka.', id: 'Sepupu Anoman yang ikut berebut menjadi duta ke Alengka.' } },
+      { name: 'Semar', role: 'Punakawan', trait: { jv: 'Wicaksana, ngati-ati', id: 'Bijaksana, hati-hati' }, desc: { jv: 'Ora melu mangan jamuan Dewi Sayempraba saengga ora melu wuta.', id: 'Tidak ikut makan jamuan Dewi Sayempraba sehingga tidak ikut buta.' } }
+    ];
+    function renderLab() {
+      document.getElementById('lab-grid').innerHTML = chars.map(c => `
+        <div class="card-3d rounded-2xl p-5 flex flex-col gap-2">
+          <span class="text-[11px] font-bold text-amber-300 uppercase">${c.role}</span>
+          <h3 class="font-display text-xl font-bold text-white">${c.name}</h3>
+          <div class="text-xs text-sky-300 font-semibold">${lang === 'jv' ? 'Watak' : 'Sifat'}: ${c.trait[lang]}</div>
+          <p class="text-xs text-slate-300 leading-relaxed mt-1">${c.desc[lang]}</p>
+        </div>
+      `).join('');
+    }
+
+    // --- GAME SUSUN ALUR ---
+    const g2Items = [
+      { id: 1, jv: '1. Anoman tinunjuk dadi duta & nyanggupi sedina.', id_txt: '1. Anoman ditunjuk jadi duta & menyanggupi sehari.' },
+      { id: 2, jv: '2. Anoman ngalahake Wil Kataksini ing samudera.', id_txt: '2. Anoman mengalahkan Wil Kataksini di samudra.' },
+      { id: 3, jv: '3. Anoman dijamu Dewi Sayempraba nganti wuta.', id_txt: '3. Anoman dijamu Dewi Sayempraba hingga buta.' },
+      { id: 4, jv: '4. Garuda Sempati ngobati mripate Anoman.', id_txt: '4. Garuda Sempati mengobati mata Anoman.' },
+      { id: 5, jv: '5. Anoman ngaturake ali-ali & ngobong Alengka.', id_txt: '5. Anoman menyerahkan cincin & membakar Alengka.' }
+    ];
+    let g2Picked = [];
+    function resetG2() {
+      g2Picked = [];
+      document.getElementById('g2-fb').innerHTML = '';
+      renderG2();
+    }
+    function pickG2(id) {
+      if (g2Picked.includes(id)) return;
+      g2Picked.push(id);
+      renderG2();
+      if (g2Picked.length === 5) {
+        const isWin = g2Picked.every((v, i) => v === i + 1);
+        const fb = document.getElementById('g2-fb');
+        if (isWin) {
+          fb.innerHTML = `<span class="text-emerald-400">🎉 ${lang === 'jv' ? 'BENER KABEH! Urutane wis runtut (+50 XP)' : 'BENAR SEMUA! Urutan sudah tepat (+50 XP)'}</span>`;
+          addXP(50);
+        } else {
+          fb.innerHTML = `<span class="text-rose-400">❌ ${lang === 'jv' ? 'Isih ana sing ketuker. Coba maneh ya!' : 'Masih ada yang tertukar. Coba lagi ya!'}</span>`;
+        }
+      }
+    }
+    function renderG2() {
+      document.getElementById('g2-count').textContent = g2Picked.length;
+      document.getElementById('g2-selected').innerHTML = g2Picked.map(id => {
+        const item = g2Items.find(x => x.id === id);
+        return `<div class="bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-xs font-bold p-2.5 rounded-xl">${lang === 'jv' ? item.jv : item.id_txt}</div>`;
+      }).join('');
+      const remaining = g2Items.filter(x => !g2Picked.includes(x.id)).sort(() => Math.random() - 0.5);
+      document.getElementById('g2-pool').innerHTML = remaining.map(item => `
+        <button onclick="pickG2(${item.id})" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left text-xs p-3 rounded-xl font-semibold transition">${lang === 'jv' ? item.jv : item.id_txt}</button>
+      `).join('');
+    }
+
+    // --- QUICK QUIZ (5 SOAL) ---
+    const quickQ = [
+      { q: { jv: '1. Sapa sing ngarih-arih Dewi Shinta ing Taman Kaputren?', id: '1. Siapa yang membujuk Dewi Shinta di Taman Kaputren?' }, opts: ['Dewi Trijatha', 'Dewi Sayempraba', 'Dewi Kekayi'], ans: 0 },
+      { q: { jv: '2. Pira dina kesanggupan pungkasan Anoman tekan Alengka?', id: '2. Berapa hari kesanggupan akhir Anoman tiba di Alengka?' }, opts: ['10 dina / hari', '3 dina / hari', '1 dina / sehari'], ans: 2 },
+      { q: { jv: '3. Raksasa penjaga lautan Alengka sing nguntal Anoman yaiku...', id: '3. Raksasa penjaga laut Alengka yang menelan Anoman adalah...' }, opts: ['Dasamuka', 'Wil Kataksini', 'Subali'], ans: 1 },
+      { q: { jv: '4. Sapa sing ngobati mripate Anoman sing wuta?', id: '4. Siapa yang menyembuhkan mata Anoman yang buta?' }, opts: ['Jatayu', 'Garuda Sempati', 'Anggada'], ans: 1 },
+      { q: { jv: '5. Tandha bukti saka Sri Rama sing diaturake marang Dewi Shinta yaiku...', id: '5. Bukti dari Sri Rama yang diserahkan kepada Dewi Shinta adalah...' }, opts: ['Ali-ali (cincin)', 'Cudrik', 'Mahkota'], ans: 0 }
+    ];
+    function renderQuiz() {
+      document.getElementById('quiz-container').innerHTML = quickQ.map((item, i) => `
+        <div class="card-3d rounded-2xl p-5">
+          <p class="font-bold text-white mb-3">${item.q[lang]}</p>
+          <div class="grid sm:grid-cols-3 gap-2">
+            ${item.opts.map((o, oi) => `
+              <label class="flex items-center gap-2 bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 cursor-pointer text-sm">
+                <input type="radio" name="qq${i}" value="${oi}" class="accent-amber-500" />
+                <span>${o}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function submitQuickQuiz() {
+      let benar = 0;
+      quickQ.forEach((item, i) => {
+        const sel = document.querySelector(`input[name="qq${i}"]:checked`);
+        if (sel && Number(sel.value) === item.ans) benar++;
+      });
+      const skor = benar * 20;
+      const res = document.getElementById('quiz-result');
+      res.classList.remove('hidden');
+      res.innerHTML = `<div class="font-display text-3xl font-bold text-amber-300 mb-2">Skor: ${skor}</div><p class="text-slate-200 text-sm">${lang === 'jv' ? 'Bener' : 'Benar'} ${benar} / 5</p>`;
+      addXP(skor);
+    }
+
+    // Init
+    renderModals();
+    renderStory();
+    renderLab();
+    resetG2();
+    renderQuiz();
+  </script>
+</body>
+</html>
